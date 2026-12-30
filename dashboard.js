@@ -636,6 +636,89 @@
       ctx.restore();
     }
 
+    // Display only. Older snapshots may lack the detector's saved tolerance.
+    function boxTolerance(box, bars, start, end) {
+      const width = box.resistance - box.support;
+      if (box.triangle?.isTriangle || !(box.support > 0 && width > 0)) return null;
+      let t = box.boundaryTolerance;
+      if (t == null) {
+        // Match pattern_detection._tolerance on the full formation, never the zoom window.
+        if (!(start >= 0 && end > start && end < bars.length)) return null;
+        const formed = bars.slice(start, end + 1);
+        if (!formed.every(b => Number.isFinite(b.close) && b.close > 0)) return null;
+        const mean = formed.reduce((sum, b) => sum + b.close, 0) / formed.length;
+        const ranges = [];
+        for (let i = Math.max(start, end - 19); i <= end; i++) {
+          const {high, low, close} = bars[i];
+          const prev = i ? bars[i - 1].close : close;
+          if (!(high >= close && low <= close && low > 0 && Number.isFinite(high) && Number.isFinite(prev))) return null;
+          ranges.push(Math.max(high - low, Math.abs(high - prev), Math.abs(low - prev)));
+        }
+        const atr = ranges.reduce((sum, v) => sum + v, 0) / ranges.length;
+        if (!atr) return null;
+        t = Math.max(mean * .0005, Math.min(atr * .6, width * .2, mean * .015));
+        // Require repeated turns near both original levels before inferring a band.
+        const turns = formed.slice(1, -1);
+        const touches = (key, mid, sign) => turns.filter((b, i) => {
+          const v = b[key], a = formed[i][key], c = formed[i + 2][key];
+          return Math.abs(v - mid) <= t && sign * (v - a) >= 0 &&
+            sign * (v - c) >= 0 && (v !== a || v !== c);
+        }).length;
+        if (touches('high', box.resistance, 1) < 2 || touches('low', box.support, -1) < 2) return null;
+      }
+      return Number.isFinite(t) && t > 0 && t < box.support && 2 * t < width ? t : null;
+    }
+
+    function drawBoxBands(ctx, box, t, left, right, getY, axis, margin, priceH, axisX = right, ticks = [], labels = []) {
+      ctx.save();
+      for (const [mid, color, name] of [[box.resistance, '#f87171', '箱頂'], [box.support, '#34d399', '箱底']]) {
+        const y = getY(mid);
+        const top = Math.max(margin.top, getY(mid + t));
+        const bottom = Math.min(margin.top + priceH, getY(mid - t));
+        if (bottom <= top) continue;
+        ctx.fillStyle = color + '40';
+        ctx.fillRect(left, top, right - left, bottom - top);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.3;
+        ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(right, y);
+        ctx.stroke();
+        const digits = Math.max(2, Math.ceil(-Math.log10(t)));
+        const range = '$' + (mid - t).toFixed(digits) + '–' + (mid + t).toFixed(digits);
+        ctx.fillStyle = color;
+        ctx.font = 'bold 9px ui-monospace';
+        ctx.textAlign = axis ? 'center' : 'right';
+        ctx.textBaseline = 'middle';
+        if (axis) {
+          // Clear the underlying tick so both range limits remain readable on mobile.
+          for (const tick of ticks) {
+            if (Math.abs(tick - y) < 18) ctx.clearRect(axisX + 1, tick - 7, margin.right - 1, 14);
+          }
+          ctx.fillText((box.displayRole === 'PRIMARY' ? '主' : '') + name, axisX + 33, y - 5);
+          ctx.fillText(range, axisX + 33, y + 6, 62);
+        } else {
+          // Render historical limits above the candle layer, beside the box when space permits.
+          labels.push(() => {
+            ctx.save();
+            ctx.font = 'bold 9px ui-monospace';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            const w = Math.min(105, ctx.measureText(range).width + 6);
+            const x = left - margin.left > w + 4 ? left - 3 : Math.max(margin.left + w, right - 3);
+            const row = y + (mid === box.support ? 8 : -8);
+            ctx.fillStyle = '#020617e6';
+            ctx.fillRect(x - w, row - 6, w, 12);
+            ctx.fillStyle = color;
+            ctx.fillText(range, x - 3, row, w - 6);
+            ctx.restore();
+          });
+        }
+      }
+      ctx.restore();
+    }
+
     function chartRightPadding(span) {
       return Math.min(60, Math.max(5, Math.ceil(span * 0.2)));
     }
@@ -1111,8 +1194,9 @@
           const rEnd = allPrices.findIndex(p => p.date === r.endDate);
           const isBoxVisible = !(rEnd < chartViewStart || rStart >= chartViewEnd);
           if (isBoxVisible) {
-            if (r.support < minP) minP = r.support;
-            if (r.resistance > maxP) maxP = r.resistance;
+            const t = r.patternType === 'REFERENCE_RANGE' ? 0 : boxTolerance(r, allPrices, rStart, rEnd) || 0;
+            if (r.support - t < minP) minP = r.support - t;
+            if (r.resistance + t > maxP) maxP = r.resistance + t;
           }
         });
       }
@@ -1148,10 +1232,12 @@
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
 
+      const boxLabels = [], priceTicks = [];
       const gridSteps = 5;
       for (let s = 0; s <= gridSteps; s++) {
         const val = paddedMin + (paddedRange / gridSteps) * s;
         const y = getY(val);
+        priceTicks.push(y);
         ctx.beginPath();
         ctx.setLineDash([3, 4]);
         ctx.moveTo(margin.left, y);
@@ -1392,6 +1478,20 @@
               } else {
                 ctx.setLineDash([]);
               }
+              const tolerance = boxTolerance(r, allPrices, startIdx, endIdx);
+              if (tolerance) {
+                ctx.beginPath();
+                for (const x of [boxX1, boxX2]) {
+                  ctx.moveTo(x, yRes);
+                  ctx.lineTo(x, ySup);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+                const axis = item.role === 'CURRENT';
+                drawBoxBands(ctx, r, tolerance, boxX1, axis ? margin.left + chartW : boxX2,
+                  getY, axis, margin, priceH, margin.left + chartW, priceTicks, boxLabels);
+                return;
+              }
               ctx.strokeRect(boxX1, yRes, boxW, boxH);
               ctx.setLineDash([]);
 
@@ -1477,7 +1577,10 @@
         ctx.strokeStyle = pattern.displayRole==='NESTED' ? '#94a3b8' : '#a78bfa';
         ctx.lineWidth = 1.4;
         ctx.setLineDash([5, 3]);
-        for (const side of ['upper', 'lower']) {
+        const tolerance = boxTolerance(pattern, allPrices, start, end);
+        if (tolerance) {
+          drawBoxBands(ctx, pattern, tolerance, left, right, getY, false, margin, priceH, right, priceTicks, boxLabels);
+        } else for (const side of ['upper', 'lower']) {
           ctx.beginPath();
           ctx.moveTo(left, getY(priceAt(side, visibleStart)));
           ctx.lineTo(right, getY(priceAt(side, visibleEnd)));
@@ -1635,6 +1738,8 @@
         ctx.lineWidth = 2.2;
         ctx.stroke();
       }
+
+      boxLabels.forEach(draw => draw());
 
       // 6. 懸停十字準星 (Crosshair & Highlight)
       if (hoveredCandleIndex >= chartViewStart && hoveredCandleIndex < chartViewEnd && !isChartDragging) {
@@ -2241,7 +2346,7 @@
           };
           const apex = pattern.triangle?.apexIndex;
           const referenceIndex = Number.isFinite(apex) ? Math.min(prices.length - 1, Math.ceil(apex) - 1) : prices.length - 1;
-          return {start, end, referenceIndex, reference, secondary: !reference && order > 0,
+          return {box: pattern, start, end, referenceIndex, reference, secondary: !reference && order > 0,
             triangle: Boolean(pattern.triangle?.isTriangle), valueAt,
             anchors: pattern.triangle ? [pattern.triangle.upperLine.p1, pattern.triangle.upperLine.p2,
               pattern.triangle.lowerLine.p1, pattern.triangle.lowerLine.p2] : [],
@@ -2342,9 +2447,12 @@
         const start = Math.max(pattern.start, indexChartViewStart);
         const end = Math.min(pattern.end, indexChartViewEnd - 1);
         if (end < start) continue;
+        pattern.tolerance = !pattern.reference && !pattern.triangle &&
+          boxTolerance(pattern.box, allPrices, pattern.start, pattern.end);
+        const t = pattern.tolerance || 0;
         for (const index of [start, end]) {
-          minP = Math.min(minP, pattern.valueAt('lower', index));
-          maxP = Math.max(maxP, pattern.valueAt('upper', index));
+          minP = Math.min(minP, pattern.valueAt('lower', index) - t);
+          maxP = Math.max(maxP, pattern.valueAt('upper', index) + t);
         }
       }
 
@@ -2382,10 +2490,12 @@
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
 
+      const boxLabels = [], priceTicks = [];
       const gridSteps = 5;
       for (let s = 0; s <= gridSteps; s++) {
         const val = paddedMin + (paddedRange / gridSteps) * s;
         const y = getY(val);
+        priceTicks.push(y);
 
         ctx.beginPath();
         ctx.moveTo(margin.left, y);
@@ -2437,7 +2547,8 @@
         }
         ctx.setLineDash(pattern.reference || pattern.secondary ? [5, 4] : []);
         ctx.lineWidth = pattern.reference ? 1 : 1.6;
-        for (const [side, color] of [['upper', upperColor], ['lower', lowerColor]]) {
+        const tolerance = pattern.tolerance;
+        if (!tolerance) for (const [side, color] of [['upper', upperColor], ['lower', lowerColor]]) {
           ctx.strokeStyle = color;
           ctx.beginPath();
           ctx.moveTo(left, getY(pattern.valueAt(side, start)));
@@ -2461,7 +2572,10 @@
             Math.max(margin.top + 14, getY(pattern.valueAt('upper', start)) - 4));
         }
         ctx.restore();
-        if (!pattern.reference && !pattern.secondary) {
+        if (tolerance) {
+          drawBoxBands(ctx, pattern.box, tolerance, left, right, getY, !pattern.secondary,
+            margin, priceH, margin.left + chartW, priceTicks, boxLabels);
+        } else if (!pattern.reference && !pattern.secondary) {
           ctx.font = 'bold 9px ui-monospace';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
@@ -2576,6 +2690,8 @@
         const dateTxt = bar.date ? bar.date.slice(5) : "";
         ctx.fillText(dateTxt, x, margin.top + totalH + 6);
       }
+
+      boxLabels.forEach(draw => draw());
 
       // 12. 十字準星 (Crosshair)
       if (hoveredIndexCandleIndex >= indexChartViewStart && hoveredIndexCandleIndex < indexChartViewEnd) {
