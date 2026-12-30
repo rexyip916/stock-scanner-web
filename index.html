@@ -567,15 +567,14 @@ html:has(.zone-guide[open]){overflow:hidden}
     <button type="button" aria-label="關閉說明" autofocus onclick="this.closest('dialog').close()">×</button>
   </div>
   <article>
-    <h3>入選條件 · 全部符合</h3>
-    <ol>
-      <li>只選仍在整理的水平箱體。</li>
-      <li>近 5 個交易日至少一次觸及綠色支持區。</li>
-      <li>從箱底反彈至少 1 日，現價高於上日收市價。</li>
-      <li>現價高於箱底中軸，升幅 ≤ 3%。</li>
-      <li>Gross RR ≥ 2（潛在回報至少為風險兩倍）。</li>
+    <h3>入選條件 · 符合其中一類</h3>
+    <ol style="list-style:upper-alpha">
+      <li><b>正常反彈</b> · 從箱底反彈至少 1 日，現價高於上日收市價。</li>
+      <li><b>即日箱底反彈</b> · 在綠色支持區內開市，收陽燭並收高於箱底中軸。</li>
+      <li><b>假跌穿後收復</b> · 開市低於綠區下限，收市高於綠區上限。</li>
+      <li><b>下影線假跌穿</b> · 開市不低於箱底中軸，只有下影線跌穿，現價剛好回到中軸。</li>
     </ol>
-    <aside><b>假跌穿例外</b><br>開市價 ≥ 箱底中軸，只有下影線跌穿。<br>現價剛好回到中軸，可免反彈及 RR 要求。<br>RR 顯示「—」，不加分，待人手覆核。</aside>
+    <aside>只選整理中的水平箱體，近 5 日曾觸及綠區。<br><b>A–C</b> · 現價高於箱底中軸，升幅 ≤ 3%，Gross RR ≥ 2。<br><b>B、C</b> · 可低於昨收，未收市標示「盤中訊號」。<br><b>D</b> · 免反彈及 RR 要求，RR 顯示「—」，待人手覆核。</aside>
     <h3>評分方法 · 滿分 100</h3>
     <dl>
       <dt>箱體結構<strong>60 分</strong></dt><dd>邊界測試、收市價覆蓋率、箱形及持續時間。</dd>
