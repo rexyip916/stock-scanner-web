@@ -32,7 +32,35 @@
       50% { background-color:rgba(var(--signal-rgb),0.48); border-color:rgba(var(--signal-rgb),1); box-shadow:inset 0 0 36px rgba(var(--signal-rgb),0.24),0 0 24px rgba(var(--signal-rgb),0.55); }
     }
   </style>
-<style>body[data-snapshot-loading] header,body[data-snapshot-loading] main{visibility:hidden}</style></head>
+<style>body[data-snapshot-loading] header,body[data-snapshot-loading] main{visibility:hidden}</style>
+<style>
+.zone-help,.zone-guide{--accent:#7dd3fc;--tint:#0ea5e91a;--edge:#38bdf855}
+.zone-help:not([aria-controls="guide-05"]),.zone-guide:not(#guide-05){--accent:#fcd34d;--tint:#f59e0b19;--edge:#f59e0b55}
+.zone-help,.zone-guide button{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;color:var(--accent);border:1px solid var(--edge);background:var(--tint);border-radius:12px;min-height:38px;padding:0 13px;font-size:13px;font-weight:700;cursor:pointer}
+.zone-help:hover,.zone-guide button:hover{border-color:var(--accent)}
+.zone-help:focus-visible,.zone-guide button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.zone-guide{position:fixed;inset:0 0 0 auto;margin:0;padding:0;border:0;border-left:1px solid var(--edge);width:min(67vw,880px);max-width:100%;height:100%;max-height:100%;background:#020617;color:#cbd5e1;overscroll-behavior:contain;font-size:15px;line-height:1.7;--pad:clamp(18px,4vw,42px)}
+.zone-guide::backdrop{background:#020617bf;backdrop-filter:blur(3px)}
+html:has(.zone-guide[open]){overflow:hidden}
+.zone-guide .guide-head{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;background:#071225;border-bottom:1px solid var(--edge);padding:18px var(--pad)}
+.zone-guide button{width:42px;height:42px;font:24px sans-serif}
+.zone-guide h2{font-size:21px;font-weight:800;color:white}
+.zone-guide h3{font-size:17px;font-weight:800;color:white;margin:22px 0 10px}
+.zone-guide small,.zone-guide dt strong{color:var(--accent);font:bold 14px monospace;letter-spacing:.05em}
+.zone-guide article{padding:0 var(--pad) 40px}
+.zone-guide ol{list-style:decimal;padding-left:1.45em}
+.zone-guide li{padding:3px 0 3px 4px}
+.zone-guide li::marker{color:var(--accent);font-weight:700}
+.zone-guide aside{border-left:3px solid var(--accent);background:var(--tint);padding:11px 15px;margin:14px 0;border-radius:0 10px 10px 0}
+.zone-guide dl{border:1px solid #26364c;border-radius:16px;background:#091326;overflow:hidden}
+.zone-guide dt{display:flex;justify-content:space-between;align-items:center;color:#f8fafc;font-weight:700;padding:12px 16px 0}
+.zone-guide dd{padding:3px 16px 12px;color:#b2c2d9;font-size:14px}
+.zone-guide dd+dt{border-top:1px solid #223048}
+.zone-guide footer{font-size:13px;color:#94a3b8;margin-top:15px}
+@media(max-width:760px){.zone-guide{width:100%}.zone-help{width:42px;height:42px;padding:0}.zone-help span{display:none}.zone-guide h2{font-size:18px}}
+@media(prefers-reduced-motion:no-preference){.zone-guide[open]{animation:zone-enter .22s ease-out}@keyframes zone-enter{from{transform:translateX(100%)}}}
+</style>
+</head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200" data-snapshot-loading="1">
 <div class="max-w-6xl mx-auto p-3 text-sm text-sky-300" id="snapshot-status">載入同次掃描快照…</div><!-- 頂部戰場簡約導覽列 -->
 <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 py-3">
@@ -464,6 +492,10 @@
 </div>
 </div>
 </div>
+  <button type="button" class="zone-help" aria-haspopup="dialog" aria-controls="guide-05" aria-label="ZONE 05 入選條件與評分方法">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.1"/></svg>
+    <span>入選與評分</span>
+  </button>
 </div>
 <!-- 築底英雄卡片網格 -->
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="bottom-heroes-grid">
@@ -489,6 +521,10 @@
 </div>
 </div>
 </div>
+  <button type="button" class="zone-help" aria-haspopup="dialog" aria-controls="guide-06" aria-label="ZONE 06 入選條件與評分方法">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.1"/></svg>
+    <span>入選與評分</span>
+  </button>
 </div>
 <!-- 升勢英雄卡片網格 -->
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="early-heroes-grid">
@@ -514,6 +550,10 @@
 </div>
 </div>
 </div>
+  <button type="button" class="zone-help" aria-haspopup="dialog" aria-controls="guide-07" aria-label="ZONE 07 入選條件與評分方法">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.1"/></svg>
+    <span>入選與評分</span>
+  </button>
 </div>
 <!-- 升勢英雄卡片網格 -->
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="retest-heroes-grid">
@@ -521,6 +561,92 @@
 </div>
 </section>
 </main>
+<dialog class="zone-guide" id="guide-05" aria-labelledby="guide-title-05">
+  <div class="guide-head">
+    <div><small>ZONE 05 · 箱底反彈</small><h2 id="guide-title-05">入選條件與評分方法</h2></div>
+    <button type="button" aria-label="關閉說明" autofocus onclick="this.closest('dialog').close()">×</button>
+  </div>
+  <article>
+    <h3>入選條件</h3>
+    <ol>
+      <li>只選仍在整理的水平箱體。近 5 根日線至少一次低價觸及箱體底部 15% 範圍或以下，最新收價高於前一日，位置在箱高的 15% 至 60%。</li>
+      <li>由箱體下三分之一內的低位起，至少連續 1 個交易日收高。一般整理、上軌突破觀察及收窄形態不入榜。</li>
+      <li>現價高於箱底，升幅 ≤ 3%，並且 Gross RR ≥ 2。升幅按（現價 − 箱底）÷ 箱底計算。Gross RR ＝（箱頂 − 現價）÷（現價 − 箱底）。兩者均用原始中軸價。</li>
+    </ol>
+    <aside>假跌穿例外｜現價剛好等於箱底，開市價不低於箱底，只有下影線跌穿，可免反彈確認及 RR 門檻。RR 顯示「—」，待人手覆核，不額外加分。未收市會標示盤中訊號。</aside>
+    <h3>評分方法 · 滿分 100</h3>
+    <dl>
+      <dt>箱體結構<strong>60 分</strong></dt><dd>上下邊界測試及品質 15、收價覆蓋率 15、箱寬及漂移 15、持續時間 5、邊界測試新鮮度 10。</dd>
+      <dt>形態內表現<strong>25 分</strong></dt><dd>近 5 根日線收在界內的比例 10、觸底後回升反應 10、走勢平穩程度 5。</dd>
+      <dt>技術背景<strong>15 分</strong></dt><dd>原有技術評分按 100 分制等比例換算，最高 15 分。</dd>
+    </dl>
+    <h3>同分排序</h3>
+    <p>先比較結構分，再優先近期有反應的訊號，最後按代號排列。</p>
+    <footer>按總分由高至低選出最多 5 隻，名額不必填滿。分數用於排名，不代表勝率。舊快照保留當時名單，以上為現行規則。</footer>
+  </article>
+</dialog>
+<dialog class="zone-guide" id="guide-06" aria-labelledby="guide-title-06">
+  <div class="guide-head">
+    <div><small>ZONE 06 · 向上突破</small><h2 id="guide-title-06">入選條件與評分方法</h2></div>
+    <button type="button" aria-label="關閉說明" autofocus onclick="this.closest('dialog').close()">×</button>
+  </div>
+  <article>
+    <h3>入選條件</h3>
+    <ol>
+      <li>選取合資格的箱體或收窄形態向上突破，排除箱內次級形態。新突破須發生在最新一根日線，已追蹤的突破則須仍在等待回踩。</li>
+      <li>突破日收價須高於當日上界超過 0.5%。最新評估日線仍須收在突破位以上，現價距突破位為 0 至 3 倍突破日 ATR。</li>
+      <li>至少有 16 根日線，且原形態、突破位及突破日 ATR 有效。量比以突破日成交量除以前 20 日平均量計算。</li>
+    </ol>
+    <aside>盤中突破｜尚未收市時以當前日線暫評，另加盤中標記。量比達 1.2 倍會標為放量，未放量仍可入選。</aside>
+    <h3>評分方法 · 滿分 100</h3>
+    <dl>
+      <dt>原形態結構<strong>35 分</strong></dt><dd>將突破前的結構分由 60 分等比例換算至 35 分，考慮邊界測試、覆蓋率、形態幾何、持續時間及新鮮度。</dd>
+      <dt>突破表現<strong>30 分</strong></dt><dd>突破幅度 10（0.25 至 1 倍 ATR 滿分）、收價在當日高低區間的位置 10、量比 10（1.2 至 3 倍滿分，超過 3 倍得 7 分，缺資料得 0 分）。</dd>
+      <dt>距離與時效<strong>20 分</strong></dt><dd>距突破位 0.5 倍 ATR 內得 12 分，至 3 倍降至 0 分。突破首 3 個交易日得 8 分，其後逐步遞減。</dd>
+      <dt>技術背景<strong>15 分</strong></dt><dd>原有技術評分按 100 分制等比例換算，最高 15 分。</dd>
+    </dl>
+    <h3>同分排序</h3>
+    <p>距突破位較近者優先，再比較突破日數，較新者優先，最後按代號排列。</p>
+    <footer>按總分由高至低選出最多 5 隻，名額不必填滿。分數用於排名，不代表勝率。ATR 指平均真實波幅。舊快照保留當時名單，以上為現行規則。</footer>
+  </article>
+</dialog>
+<dialog class="zone-guide" id="guide-07" aria-labelledby="guide-title-07">
+  <div class="guide-head">
+    <div><small>ZONE 07 · 突破回踩</small><h2 id="guide-title-07">入選條件與評分方法</h2></div>
+    <button type="button" aria-label="關閉說明" autofocus onclick="this.closest('dialog').close()">×</button>
+  </div>
+  <article>
+    <h3>入選條件</h3>
+    <ol>
+      <li>突破後以原突破位為中心，向上及向下各取突破日 ATR 的一半或突破位的 3%，以較小者為準。已完成日線觸及此區，才開始評估回踩。</li>
+      <li>只收錄回踩中或已確認反彈的有效追蹤。現價須高於止蝕位及回踩區下限，低於目標價，距突破位向上不超過 3 倍 ATR。最新完成日線不可收低於回踩區下限。</li>
+      <li>（目標價 − 現價）÷（現價 − 止蝕位）須 ≥ 1.5。預設最多追蹤 30 個交易日，反彈確認後最多顯示 10 個交易日。</li>
+    </ol>
+    <aside>反彈確認｜回踩後，已完成日線須同時收高於原突破位及前一日最高價。盤中價格不能確認反彈。失守警示不佔入選名額。</aside>
+    <h3>評分方法 · 滿分 100</h3>
+    <dl>
+      <dt>支持表現<strong>35 分</strong></dt><dd>守住回踩區下限的收市比例 15、平均收市位置 10、波幅穩定度 5、回踩縮量 5。</dd>
+      <dt>反彈確認<strong>25 分</strong></dt><dd>已確認得基本分 10，另計收市位置 10、確認日放量 5。回踩中只計收市位置、較前日回升及離開區底的幅度，最多 13 分。</dd>
+      <dt>距離與時效<strong>25 分</strong></dt><dd>距原突破位 0.5 倍 ATR 內得 15 分，至 3 倍降至 0 分。回踩或確認首日得 10 分，至第 10 日降至 0 分。</dd>
+      <dt>技術背景<strong>15 分</strong></dt><dd>原有技術評分按 100 分制等比例換算，最高 15 分。</dd>
+    </dl>
+    <h3>同分排序</h3>
+    <p>距原突破位較近者優先，再比較訊號日數，較新者優先，最後按代號排列。</p>
+    <footer>按總分由高至低選出最多 5 隻，名額不必填滿。分數用於排名，不代表勝率。ATR 指平均真實波幅。舊快照保留當時名單，以上為現行規則。</footer>
+  </article>
+</dialog>
+<script>
+document.querySelectorAll('.zone-help').forEach(button => {
+  const guide = document.getElementById(button.getAttribute('aria-controls'));
+  button.addEventListener('click', () => {
+    guide.showModal();
+    guide.scrollTop = 0;
+  });
+  guide.addEventListener('click', event => {
+    if (event.target === guide && event.clientX < guide.getBoundingClientRect().left) guide.close();
+  });
+});
+</script>
 <!-- 彈出視窗: 📐 英雄全能戰力抽屜 (2/3 寬屏即時圖表與盤整捉底箱體驗證儀) -->
 <div class="fixed inset-y-0 right-0 z-50 w-full sm:w-[88vw] md:w-[75vw] lg:w-[67vw] max-w-6xl bg-slate-950 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col" id="hero-drawer">
 <!-- Header -->
