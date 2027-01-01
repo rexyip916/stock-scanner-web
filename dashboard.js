@@ -411,7 +411,7 @@
       const reboundDays = hero.bottom_rebound_days;
       const boxBase = hero.signal_scope==='NESTED' ? '細箱底' : hero.signal_scope==='PRIMARY' ? '主箱底' : '箱底';
       const reboundText = Number.isInteger(reboundDays) && reboundDays > 0
-        ? `${boxBase}反彈第 ${reboundDays} 日`
+        ? `${boxBase}${reboundDays > 5 ? '整理' : '反彈'}第 ${reboundDays} 日`
         : reboundDays === 0 ? `未確認${boxBase}反彈` : '未有反彈日數資料';
       const patternLabel=marketContextText(hero.signal_scope==='NESTED'
         ? hero.pattern_type==='BOX' ? '近期細箱' : `箱內${hero.pattern_label || '收窄形態'}`
@@ -421,7 +421,7 @@
         ? `🚀 ${patternLabel} · 突破第 ${marketContextText(hero.age)} 日`
         : `${hero.pattern_type && hero.pattern_type!=='BOX' ? '📐' : '🛡️'} ${patternLabel} · ${durationText}`;
       const secondLine=retest ? marketContextText(retest.caption) : hero.category==='early' ? marketContextText(hero.breakout_label || '收市突破已確認')
-        : hero.consolidation_label ? marketContextText(hero.consolidation_label)+(Number.isInteger(reboundDays)&&reboundDays>0 ? ' · '+reboundText : '')
+        : hero.consolidation_label ? marketContextText(reboundDays > 5 ? hero.consolidation_label.replace('箱底反彈觀察','箱底整理觀察') : hero.consolidation_label)+(Number.isInteger(reboundDays)&&reboundDays>0 ? ' · '+reboundText : '')
         : hero.pattern_type && hero.pattern_type!=='BOX' ? '形態內整理' : reboundText;
       const volumeText=hero.category==='early' && hero.volume_breakout ? (hero.breakout_label ? '🔥 突破日放量' : '🔥 放量突破')
         : retest?.shrink_volume && retest.status==='RETESTING' ? '縮量回踩'
