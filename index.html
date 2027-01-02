@@ -60,6 +60,12 @@ html:has(.zone-guide[open]){overflow:hidden}
 @media(max-width:760px){.zone-guide{width:100%}.zone-help{width:42px;height:42px;padding:0}.zone-help span{display:none}.zone-guide h2{font-size:18px}}
 @media(prefers-reduced-motion:no-preference){.zone-guide[open]{animation:zone-enter .22s ease-out}@keyframes zone-enter{from{transform:translateX(100%)}}}
 </style>
+<style>
+    #stock-nav:not([hidden]) { display:flex; align-items:center; gap:8px; color:#94a3b8; font-size:12px; white-space:nowrap }
+    #stock-nav button { width:40px; height:40px; border-radius:12px; background:#0f172a; color:#7dd3fc; font-size:26px; line-height:1; cursor:pointer }
+    #stock-nav button:hover { background:#1e293b; color:white }
+    @media (max-width: 767px) { #stock-nav:not([hidden]) { display:none } }
+  </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200" data-snapshot-loading="1">
 <div class="max-w-6xl mx-auto p-3 text-sm text-sky-300" id="snapshot-status">載入同次掃描快照…</div><!-- 頂部戰場簡約導覽列 -->
@@ -569,12 +575,11 @@ html:has(.zone-guide[open]){overflow:hidden}
   <article>
     <h3>入選條件</h3>
     <ol>
-      <li>只選仍在整理的水平箱體。</li>
       <li>只選陽燭（現價 &gt; 今日開市價），毋須高於昨收。</li>
       <li>現價 ≥ 箱底中軸，距離中軸 ≤ 3%。</li>
       <li>高於中軸時，Gross RR ≥ 2.0。</li>
     </ol>
-    <aside><b>潛在假跌穿</b> · 低開後剛好升回箱底中軸，仍須是陽燭。豁免 RR 門檻，RR 顯示「—」，不額外加分，待人手覆核。<br>未收市標示「盤中訊號」。</aside>
+    <aside><b>潛在假跌穿</b> · 低開後剛好升回箱底中軸，仍須是陽燭。豁免 RR 門檻，RR 顯示「—」。</aside>
     <h3>評分方法 · 滿分 100</h3>
     <dl>
       <dt>箱體結構<strong>60 分</strong></dt><dd>邊界測試、收市價覆蓋率、箱形及持續時間。</dd>
@@ -661,7 +666,12 @@ document.querySelectorAll('.zone-help').forEach(button => {
 </div>
 <!-- 自訂代碼搜尋座艙 (搬移至頂部導覽列中段) -->
 <div class="flex items-center gap-2 shrink-0">
-<button class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white transition cursor-pointer" onclick="closeHeroDrawer()">
+<div id="stock-nav" hidden>
+          <button type="button" aria-label="上一隻股票" onclick="stepStock(-1)">‹</button>
+          <span aria-live="polite"></span>
+          <button type="button" aria-label="下一隻股票" onclick="stepStock(1)">›</button>
+        </div>
+        <button class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white transition cursor-pointer" onclick="closeHeroDrawer()">
           ✕
         </button>
 </div>
@@ -1204,6 +1214,6 @@ document.querySelectorAll('.zone-help').forEach(button => {
 </div>
 <div class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 hidden" id="drawer-backdrop" onclick="closeAllDrawers()"></div>
 <!-- JavaScript 核心 -->
-<script src="snapshot-adapter.js?v=bottom-cycle-v1"></script>
+<script src="snapshot-adapter.js?v=stock-nav-v1"></script>
 </body>
 </html>

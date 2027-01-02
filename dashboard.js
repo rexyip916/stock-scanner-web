@@ -396,6 +396,7 @@
       const isBottom = hero.category === 'bottom';
       const retest = hero.category === 'retest' ? hero.breakout_tracking : null;
       const card = document.createElement('div');
+      if (card.dataset) card.dataset.drawerStock = hero.symbol;
       card.onclick = () => openHeroDrawer(hero.symbol);
       
       const themeBorder = isBottom 
@@ -827,7 +828,9 @@
     }
 
     // 從後端 API 載入真實股票數據與結構箱體計算結果
-    async function loadHeroStockChart(symbol, range = '1y', isRefresh = false) {
+    let stockRequest = 0;
+    async function loadHeroStockChart(symbol, range = '1y', isRefresh = false, navigating = false) {
+      const request = ++stockRequest;
       currentStockSymbol = symbol;
       currentChartData = null;
       const loading = document.getElementById('hero-chart-loading');
@@ -841,6 +844,7 @@
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        if (request !== stockRequest) return;
         currentChartData = data;
 
         // 更新頂部最新價與漲跌幅
@@ -880,7 +884,7 @@
         updateBoxValidationUI(data);
 
         // 形態初始化 (自然呈現：有就有，冇就冇，唔需要畫晒兩樣)
-        showChartBox = true;
+        if (!navigating) showChartBox = true;
 
         // 初始化可視區間為全部數據
         if (data.prices && data.prices.length > 0) {
@@ -891,11 +895,12 @@
         // 渲染圖表畫布
         renderHeroStockCanvas();
       } catch (err) {
+        if (request !== stockRequest) return;
         console.error("載入股票真實圖表失敗:", err);
         const loadingText = document.querySelector('#hero-chart-loading span');
         if (loadingText) loadingText.textContent = "⚠️ 這次掃描未有此股票圖表資料";
       } finally {
-        if (loading) loading.classList.add('hidden');
+        if (loading && request === stockRequest) loading.classList.add('hidden');
       }
     }
 
@@ -1996,7 +2001,54 @@
     })();
 
     // 英雄詳情抽屜 (點選個股時彈出)
-    function openHeroDrawer(symbol) {
+    function drawerSymbols() {
+      return [...new Set(Array.from(document.querySelectorAll('[data-drawer-stock]'),
+        card => card.dataset.drawerStock))];
+    }
+
+    function stepStock(direction) {
+      const drawer = document.getElementById('hero-drawer');
+      if (drawer.classList.contains('translate-x-full')) return;
+      const symbols = drawerSymbols();
+      const index = symbols.indexOf(currentStockSymbol);
+      if (index < 0 || symbols.length < 2) return;
+      openHeroDrawer(symbols[(index + direction + symbols.length) % symbols.length], true);
+      drawer.querySelector('.overflow-y-auto').scrollTop = 0;
+    }
+
+    function setupStockNavigation(symbol) {
+      const nav = document.getElementById('stock-nav');
+      const symbols = drawerSymbols();
+      nav.hidden = symbols.length < 2 || !symbols.includes(symbol);
+      if (!nav.hidden) nav.querySelector('span').textContent = (symbols.indexOf(symbol) + 1) + ' / ' + symbols.length;
+      if (nav.dataset.ready) return;
+      nav.dataset.ready = 'true';
+      const drawer = document.getElementById('hero-drawer');
+      document.addEventListener('keydown', e => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+            e.target.closest('input, textarea, select, [contenteditable]')) return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') stepStock(e.key === 'ArrowLeft' ? -1 : 1);
+      });
+
+      let start;
+      drawer.addEventListener('touchstart', e => {
+        start = e.touches.length === 1 && !e.target.closest('#hero-chart-container, button, a, input, select, textarea')
+          ? e.touches[0] : null;
+      }, {passive: true});
+      drawer.addEventListener('touchcancel', () => { start = null; });
+      drawer.addEventListener('touchend', e => {
+        if (!start) return;
+        const dx = e.changedTouches[0].clientX - start.clientX;
+        const dy = e.changedTouches[0].clientY - start.clientY;
+        start = null;
+        if (!e.touches.length && Math.abs(dx) >= 60 && Math.abs(dx) > 2 * Math.abs(dy)) {
+          stepStock(dx < 0 ? 1 : -1);
+        }
+      }, {passive: true});
+    }
+
+    function openHeroDrawer(symbol, navigating = false) {
+      setupStockNavigation(symbol);
       closeSmartMoneyDrawer();
       closeChartDrawer();
       closeIndexDrawer();
@@ -2079,7 +2131,7 @@
       document.getElementById('drawer-backdrop').classList.remove('hidden');
 
       // 立即連線網路獲取真實數據並繪製圖表與箱體
-      loadHeroStockChart(symbol, currentStockRange);
+      loadHeroStockChart(symbol, currentStockRange, false, navigating);
     }
 
     // 一鍵切換要分析的股票 (支援 Sample 1 ARE / Sample 2 ZS / 其他)
