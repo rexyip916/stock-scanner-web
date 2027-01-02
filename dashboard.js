@@ -2020,7 +2020,17 @@
       const nav = document.getElementById('stock-nav');
       const symbols = drawerSymbols();
       nav.hidden = symbols.length < 2 || !symbols.includes(symbol);
-      if (!nav.hidden) nav.querySelector('span').textContent = (symbols.indexOf(symbol) + 1) + ' / ' + symbols.length;
+      const subtitle = document.getElementById('drawer-name');
+      const card = Array.from(document.querySelectorAll('[data-drawer-stock]'))
+        .find(item => item.dataset.drawerStock === symbol);
+      const zone = {'bottom-heroes-grid':'05', 'early-heroes-grid':'06', 'retest-heroes-grid':'07'}[card?.parentElement.id];
+      const label = zone && document.querySelector('#guide-' + zone + ' small');
+      if (label) {
+        subtitle.dataset.zone = zone;
+        subtitle.textContent = label.textContent + '　' + (symbols.indexOf(symbol) + 1) + ' / ' + symbols.length;
+      } else {
+        delete subtitle.dataset.zone;
+      }
       if (nav.dataset.ready) return;
       nav.dataset.ready = 'true';
       const drawer = document.getElementById('hero-drawer');
@@ -2051,7 +2061,6 @@
     }
 
     function openHeroDrawer(symbol, navigating = false) {
-      setupStockNavigation(symbol);
       closeSmartMoneyDrawer();
       closeChartDrawer();
       closeIndexDrawer();
@@ -2067,6 +2076,7 @@
       setVal('drawer-symbol', h.symbol);
       setVal('drawer-sector', h.sector);
       setVal('drawer-name', h.name);
+      setupStockNavigation(symbol);
       setVal('drawer-price', '$' + (h.price ? h.price.toFixed(2) : '--'));
       
       const pos = (h.change || 0) >= 0;

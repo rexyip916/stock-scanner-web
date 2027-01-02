@@ -63,9 +63,11 @@ html:has(.zone-guide[open]){overflow:hidden}
 <style>
     #stock-nav:not([hidden]) { display:flex; align-items:center; gap:8px; color:#94a3b8; font-size:12px; white-space:nowrap }
     #stock-nav button { width:40px; height:40px; border-radius:12px; background:#0f172a; color:#7dd3fc; font-size:26px; line-height:1; cursor:pointer }
+    #drawer-name[data-zone] { color:#fcd34d; font-variant-numeric:tabular-nums }
+    #drawer-name[data-zone="05"] { color:#7dd3fc }
     #stock-nav button:hover { background:#1e293b; color:white }
     @media (max-width: 767px) {
-      #stock-nav span { display:none }
+      #drawer-name[data-zone] { font-size:clamp(10px, 3vw, 12px) }
       #stock-nav:not([hidden]) { gap:4px }
       #hero-drawer > div:first-child { gap:8px; padding-inline:12px }
       #hero-drawer > div:first-child > div:first-child { flex-shrink:1; min-width:0; overflow-wrap:anywhere }
@@ -666,14 +668,13 @@ document.querySelectorAll('.zone-help').forEach(button => {
 <h3 class="text-xl font-black text-white" id="drawer-symbol">NVDA</h3>
 <span class="text-xs text-slate-400" id="drawer-sector">半導體</span>
 </div>
-<p class="text-xs text-slate-400" id="drawer-name">NVIDIA Corporation</p>
+<p class="text-xs text-slate-400" id="drawer-name" aria-live="polite">NVIDIA Corporation</p>
 </div>
 </div>
 <!-- 自訂代碼搜尋座艙 (搬移至頂部導覽列中段) -->
 <div class="flex items-center gap-2 shrink-0">
 <div id="stock-nav" hidden>
           <button type="button" aria-label="上一隻股票" onclick="stepStock(-1)">‹</button>
-          <span aria-live="polite"></span>
           <button type="button" aria-label="下一隻股票" onclick="stepStock(1)">›</button>
         </div>
         <button class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white transition cursor-pointer" onclick="closeHeroDrawer()">
@@ -1219,6 +1220,6 @@ document.querySelectorAll('.zone-help').forEach(button => {
 </div>
 <div class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 hidden" id="drawer-backdrop" onclick="closeAllDrawers()"></div>
 <!-- JavaScript 核心 -->
-<script src="snapshot-adapter.js?v=stock-nav-v2"></script>
+<script src="snapshot-adapter.js?v=stock-nav-v3"></script>
 </body>
 </html>
