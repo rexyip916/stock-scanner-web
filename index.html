@@ -64,7 +64,12 @@ html:has(.zone-guide[open]){overflow:hidden}
     #stock-nav:not([hidden]) { display:flex; align-items:center; gap:8px; color:#94a3b8; font-size:12px; white-space:nowrap }
     #stock-nav button { width:40px; height:40px; border-radius:12px; background:#0f172a; color:#7dd3fc; font-size:26px; line-height:1; cursor:pointer }
     #stock-nav button:hover { background:#1e293b; color:white }
-    @media (max-width: 767px) { #stock-nav:not([hidden]) { display:none } }
+    @media (max-width: 767px) {
+      #stock-nav span { display:none }
+      #stock-nav:not([hidden]) { gap:4px }
+      #hero-drawer > div:first-child { gap:8px; padding-inline:12px }
+      #hero-drawer > div:first-child > div:first-child { flex-shrink:1; min-width:0; overflow-wrap:anywhere }
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200" data-snapshot-loading="1">
@@ -1214,6 +1219,6 @@ document.querySelectorAll('.zone-help').forEach(button => {
 </div>
 <div class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 hidden" id="drawer-backdrop" onclick="closeAllDrawers()"></div>
 <!-- JavaScript 核心 -->
-<script src="snapshot-adapter.js?v=stock-nav-v1"></script>
+<script src="snapshot-adapter.js?v=stock-nav-v2"></script>
 </body>
 </html>

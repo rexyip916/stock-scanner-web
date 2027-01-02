@@ -2030,9 +2030,11 @@
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') stepStock(e.key === 'ArrowLeft' ? -1 : 1);
       });
 
+      const mobile = window.matchMedia('(max-width: 767px)');
       let start;
       drawer.addEventListener('touchstart', e => {
-        start = e.touches.length === 1 && !e.target.closest('#hero-chart-container, button, a, input, select, textarea')
+        const excluded = '#hero-chart-container, input, select, textarea, [contenteditable]';
+        start = e.touches.length === 1 && !e.target.closest(mobile.matches ? excluded : excluded + ', button, a')
           ? e.touches[0] : null;
       }, {passive: true});
       drawer.addEventListener('touchcancel', () => { start = null; });
@@ -2041,10 +2043,11 @@
         const dx = e.changedTouches[0].clientX - start.clientX;
         const dy = e.changedTouches[0].clientY - start.clientY;
         start = null;
-        if (!e.touches.length && Math.abs(dx) >= 60 && Math.abs(dx) > 2 * Math.abs(dy)) {
+        if (!e.touches.length && Math.abs(dx) >= (mobile.matches ? 35 : 60) && Math.abs(dx) > 2 * Math.abs(dy)) {
+          if (mobile.matches && e.cancelable) e.preventDefault();
           stepStock(dx < 0 ? 1 : -1);
         }
-      }, {passive: true});
+      }, {passive: false});
     }
 
     function openHeroDrawer(symbol, navigating = false) {
