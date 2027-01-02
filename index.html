@@ -52,6 +52,21 @@ html:has(.zone-guide[open]){overflow:hidden}
 .zone-guide li{padding:3px 0 3px 4px}
 .zone-guide li::marker{color:var(--accent);font-weight:700}
 .zone-guide aside{border-left:3px solid var(--accent);background:var(--tint);padding:11px 15px;margin:14px 0;border-radius:0 10px 10px 0}
+#guide-05 .scores{border:1px solid #26364c;border-radius:16px;background:#091326;overflow:hidden}
+#guide-05 details+details{border-top:1px solid #223048}
+#guide-05 summary{cursor:pointer;list-style:none;padding:12px 16px;font-size:14px;color:#b2c2d9}
+#guide-05 summary::-webkit-details-marker{display:none}
+#guide-05 summary:hover,#guide-05 details[open] summary{background:var(--tint)}
+#guide-05 summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+#guide-05 summary b{display:flex;align-items:center;color:#f8fafc;font-size:15px;margin-bottom:3px;gap:10px}
+#guide-05 summary strong{margin-left:auto;white-space:nowrap;color:var(--accent);font:bold 14px monospace}
+#guide-05 summary b:after{content:"";width:7px;height:7px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+#guide-05 details[open] summary b:after{transform:rotate(225deg)}
+#guide-05 .tiers{padding:0 16px 16px;background:#050d1d;font-size:14px}
+#guide-05 .tiers h4{padding:16px 0 4px;color:var(--accent);font-weight:700}
+#guide-05 .tiers p{color:#aebed4;margin:0 0 6px}
+#guide-05 .tiers div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #1b2a42}
+#guide-05 .tiers span{white-space:nowrap;color:white;font-variant-numeric:tabular-nums}
 .zone-guide dl{border:1px solid #26364c;border-radius:16px;background:#091326;overflow:hidden}
 .zone-guide dt{display:flex;justify-content:space-between;align-items:center;color:#f8fafc;font-weight:700;padding:12px 16px 0}
 .zone-guide dd{padding:3px 16px 12px;color:#b2c2d9;font-size:14px}
@@ -589,16 +604,185 @@ html:has(.zone-guide[open]){overflow:hidden}
     </ol>
     <aside><b>潛在假跌穿</b> · 低開後剛好升回箱底中軸，仍須是陽燭。豁免 RR 門檻，RR 顯示「—」。</aside>
     <h3>評分方法 · 滿分 100</h3>
-    <dl>
-      <dt>A．箱體結構質素<strong>25 分</strong></dt><dd>邊界測試及準確度 8 分、收市價覆蓋率 7 分、箱形 5 分、持續時間 5 分。</dd>
-      <dt>B．支持位有效性<strong>20 分</strong></dt><dd>歷史反彈幅度中位數 10 分、守住支持區比率 5 分、近期反彈高位變化 5 分。</dd>
-      <dt>C．當前反彈質素<strong>20 分</strong></dt><dd>陽燭實體 8 分、下影線 5 分、現價在當日高低位之間的位置 7 分。</dd>
-      <dt>D．入場位置及盈利空間<strong>15 分</strong></dt><dd>距離箱底中軸 8 分、Gross RR 7 分。現價等於中軸時，RR 項計 3.5 分。</dd>
-      <dt>E．成交量配合<strong>10 分</strong></dt><dd>最近 3 個下跌日縮量 4 分、今日成交量相對過去 20 日均量 6 分。</dd>
-      <dt>F1．RSI + 布林帶<strong>6 分</strong></dt><dd>反彈位置 3 分、RSI 較昨日升幅 3 分。升穿下軌或中軌後，維持於該軌之上可計分至下一個交易日。</dd>
-      <dt>F2．DMI<strong>4 分</strong></dt><dd>−DI 下降 2 分、+DI 上升 2 分。各自比較近 1 日及 2 日變化，取較高分。</dd>
-    </dl>
-    <footer>按總分選出最多 5 隻，不強制填滿。<br>Gross RR ＝（箱頂中軸 − 現價）÷（現價 − 箱底中軸）</footer>
+    <div class="scores">
+      <details>
+        <summary><b>A．箱體結構質素<strong>25 分</strong></b>邊界測試及準確度 8 分、收市價覆蓋率 7 分、箱形 5 分、持續時間 5 分。</summary>
+        <div class="tiers">
+          <h4>邊界測試 · 8 分</h4>
+          <p>箱頂、箱底分開計，每邊最多 4 分。準確度按測試價平均偏離中軸嘅距離計算。</p>
+          <div>測試 0–1 次<span>0 分</span></div>
+          <div>2 次<span>1 分</span></div>
+          <div>3 次<span>2 分</span></div>
+          <div>4 次或以上<span>3 分</span></div>
+          <div>準確度＝1 − 平均偏差 ÷ 邊界容差<span>0–1 分</span></div>
+          <h4>收市價覆蓋率 · 7 分</h4>
+          <p>收市價介乎箱底與箱頂中軸（含兩端）的日數比例。</p>
+          <div>≥95%<span>7 分</span></div>
+          <div>90% 至 &lt;95%<span>6 分</span></div>
+          <div>85% 至 &lt;90%<span>5 分</span></div>
+          <div>80% 至 &lt;85%<span>4 分</span></div>
+          <div>75% 至 &lt;80%<span>3 分</span></div>
+          <div>70% 至 &lt;75%<span>2 分</span></div>
+          <div>&lt;70%<span>0 分</span></div>
+          <h4>箱體闊度 · 3 分</h4>
+          <p>箱高 ÷ 箱底中軸。</p>
+          <div>&lt;3%<span>0 分</span></div>
+          <div>3% 至 &lt;5%<span>1 分</span></div>
+          <div>5% 至 &lt;8%<span>2 分</span></div>
+          <div>8% 至 15%<span>3 分</span></div>
+          <div>&gt;15% 至 20%<span>2 分</span></div>
+          <h4>水平穩定性 · 2 分</h4>
+          <p>首、尾各三分之一期間的收市價中位數差距 ÷ 箱高。</p>
+          <div>≤10%<span>2 分</span></div>
+          <div>&gt;10% 至 25%<span>1 分</span></div>
+          <div>&gt;25%<span>0 分</span></div>
+          <h4>持續時間 · 5 分</h4>
+          <p>按箱體交易日數計算。</p>
+          <div>90 日或以上<span>5 分</span></div>
+          <div>60–89 日<span>4 分</span></div>
+          <div>40–59 日<span>3 分</span></div>
+          <div>20–39 日<span>2 分</span></div>
+          <div>不足 20 日<span>1 分</span></div>
+        </div>
+      </details>
+      <details>
+        <summary><b>B．支持位有效性<strong>20 分</strong></b>歷史反彈幅度中位數 10 分、守住支持區比率 5 分、近期反彈高位變化 5 分。</summary>
+        <div class="tiers">
+          <h4>反彈幅度 · 10 分</h4>
+          <p>連續觸及或跌穿支持區算一次。由首次觸及至下次觸及前，取最高價距箱底中軸的升幅佔箱高比例，再取各段中位數。未完成一段不計。</p>
+          <div>≥90%<span>10 分</span></div>
+          <div>70% 至 &lt;90%<span>8 分</span></div>
+          <div>50% 至 &lt;70%<span>6 分</span></div>
+          <div>30% 至 &lt;50%<span>4 分</span></div>
+          <div>10% 至 &lt;30%<span>2 分</span></div>
+          <div>&lt;10% 或無完整反彈<span>0 分</span></div>
+          <h4>守位比率 · 5 分</h4>
+          <p>歷史觸及首日收市價不低於支持區下限，即算守住。</p>
+          <div>100%<span>5 分</span></div>
+          <div>80% 至 &lt;100%<span>4 分</span></div>
+          <div>60% 至 &lt;80%<span>3 分</span></div>
+          <div>40% 至 &lt;60%<span>2 分</span></div>
+          <div>20% 至 &lt;40%<span>1 分</span></div>
+          <div>&lt;20% 或無紀錄<span>0 分</span></div>
+          <h4>反彈高位變化 · 5 分</h4>
+          <p>比較最近 3 次完整反彈的首尾高位，只有 2 次就比較兩次。變化以箱高為基準。</p>
+          <div>升 ≥20%<span>5 分</span></div>
+          <div>持平或升 &lt;20%<span>4 分</span></div>
+          <div>跌幅 &gt;0% 至 &lt;10%<span>3 分</span></div>
+          <div>跌幅 10% 至 &lt;20%<span>2 分</span></div>
+          <div>跌幅 20% 至 &lt;30%<span>1 分</span></div>
+          <div>跌幅 ≥30%<span>0 分</span></div>
+          <div>不足 2 次<span>2.5 分</span></div>
+        </div>
+      </details>
+      <details>
+        <summary><b>C．當前反彈質素<strong>20 分</strong></b>陽燭實體 8 分、下影線 5 分、現價在當日高低位之間的位置 7 分。</summary>
+        <div class="tiers">
+          <h4>陽燭實體 · 8 分</h4>
+          <p>（現價 − 開市價）÷ ATR 14。</p>
+          <div>≥100%<span>8 分</span></div>
+          <div>75% 至 &lt;100%<span>7 分</span></div>
+          <div>50% 至 &lt;75%<span>6 分</span></div>
+          <div>35% 至 &lt;50%<span>5 分</span></div>
+          <div>25% 至 &lt;35%<span>4 分</span></div>
+          <div>15% 至 &lt;25%<span>3 分</span></div>
+          <div>5% 至 &lt;15%<span>2 分</span></div>
+          <div>&lt;5%<span>1 分</span></div>
+          <h4>下影線 · 5 分</h4>
+          <p>（開市價 − 最低價）÷ ATR 14。實體達 ATR 的 75% 時，下影線最少計 3 分，不重複加分。</p>
+          <div>≥75%<span>5 分</span></div>
+          <div>50% 至 &lt;75%<span>4 分</span></div>
+          <div>35% 至 &lt;50%<span>3 分</span></div>
+          <div>20% 至 &lt;35%<span>2 分</span></div>
+          <div>5% 至 &lt;20%<span>1 分</span></div>
+          <div>&lt;5%<span>0 分</span></div>
+          <h4>現價位置 · 7 分</h4>
+          <p>（現價 − 最低價）÷（最高價 − 最低價）。</p>
+          <div>≥90%<span>7 分</span></div>
+          <div>80% 至 &lt;90%<span>6 分</span></div>
+          <div>70% 至 &lt;80%<span>5 分</span></div>
+          <div>60% 至 &lt;70%<span>4 分</span></div>
+          <div>50% 至 &lt;60%<span>3 分</span></div>
+          <div>40% 至 &lt;50%<span>2 分</span></div>
+          <div>30% 至 &lt;40%<span>1 分</span></div>
+          <div>&lt;30%<span>0 分</span></div>
+        </div>
+      </details>
+      <details>
+        <summary><b>D．入場位置及盈利空間<strong>15 分</strong></b>距離箱底中軸 8 分、Gross RR 7 分。現價等於中軸時，RR 項計 3.5 分。</summary>
+        <div class="tiers">
+          <h4>距離箱底中軸 · 8 分</h4>
+          <p>以箱底中軸為基準計算升幅。</p>
+          <div>0% 至 &lt;0.5%<span>6 分</span></div>
+          <div>0.5% 至 &lt;1%<span>8 分</span></div>
+          <div>1% 至 &lt;1.5%<span>7 分</span></div>
+          <div>1.5% 至 &lt;2%<span>6 分</span></div>
+          <div>2% 至 &lt;2.5%<span>4 分</span></div>
+          <div>2.5% 至 3%<span>2 分</span></div>
+          <h4>Gross RR · 7 分</h4>
+          <div>≥5<span>7 分</span></div>
+          <div>4 至 &lt;5<span>6 分</span></div>
+          <div>3.5 至 &lt;4<span>5 分</span></div>
+          <div>3 至 &lt;3.5<span>4 分</span></div>
+          <div>2.5 至 &lt;3<span>3 分</span></div>
+          <div>2 至 &lt;2.5<span>2 分</span></div>
+          <div>現價等於箱底中軸<span>3.5 分</span></div>
+        </div>
+      </details>
+      <details>
+        <summary><b>E．成交量配合<strong>10 分</strong></b>最近 3 個下跌日縮量 4 分、今日成交量相對過去 20 日均量 6 分。</summary>
+        <div class="tiers">
+          <h4>下跌日縮量 · 4 分</h4>
+          <p>今日之前最近 3 個收市低於昨收的交易日，平均成交量除以當中最早一日前 20 日均量。</p>
+          <div>≤0.6 倍<span>4 分</span></div>
+          <div>&gt;0.6 至 0.8 倍<span>3 分</span></div>
+          <div>&gt;0.8 至 1 倍<span>2 分</span></div>
+          <div>&gt;1 至 1.2 倍<span>1 分</span></div>
+          <div>&gt;1.2 倍<span>0 分</span></div>
+          <h4>今日成交量 · 6 分</h4>
+          <p>今日累計成交量 ÷ 之前 20 日均量。資料不足的小項計 0 分。</p>
+          <div>≥3 倍<span>4 分</span></div>
+          <div>2 至 &lt;3 倍<span>6 分</span></div>
+          <div>1.5 至 &lt;2 倍<span>5 分</span></div>
+          <div>1.2 至 &lt;1.5 倍<span>4 分</span></div>
+          <div>1 至 &lt;1.2 倍<span>3 分</span></div>
+          <div>0.8 至 &lt;1 倍<span>2 分</span></div>
+          <div>0.5 至 &lt;0.8 倍<span>1 分</span></div>
+          <div>&lt;0.5 倍<span>0 分</span></div>
+        </div>
+      </details>
+      <details>
+        <summary><b>F1．RSI + 布林帶<strong>6 分</strong></b>反彈位置 3 分、RSI 較昨日升幅 3 分。升穿下軌或中軌後，維持於該軌之上可計分至下一個交易日。</summary>
+        <div class="tiers">
+          <h4>反彈位置 · 3 分</h4>
+          <p>只取最高一項。接近下軌指距離下軌不超過中、下軌間距的 25%。等於軌道只算觸及。</p>
+          <div>重新升穿下軌<span>3 分</span></div>
+          <div>接近下軌且 RSI 較昨日上升<span>3 分</span></div>
+          <div>升穿中軌<span>2.25 分</span></div>
+          <div>下軌至中軌（含兩端）<span>1.5 分</span></div>
+          <div>低於下軌或高於中軌但不超過上軌<span>0.75 分</span></div>
+          <div>高於上軌<span>0 分</span></div>
+          <h4>RSI 較昨日升幅 · 3 分</h4>
+          <p>位置及升幅分開計算。</p>
+          <div>≥5 點<span>3 分</span></div>
+          <div>3 至 &lt;5 點<span>2.25 分</span></div>
+          <div>1 至 &lt;3 點<span>1.5 分</span></div>
+          <div>&gt;0 至 &lt;1 點<span>0.75 分</span></div>
+          <div>持平或下跌<span>0 分</span></div>
+        </div>
+      </details>
+      <details>
+        <summary><b>F2．DMI<strong>4 分</strong></b>−DI 下降 2 分、+DI 上升 2 分。各自比較近 1 日及 2 日變化，取較高分。</summary>
+        <div class="tiers">
+          <h4>−DI 下降及 +DI 上升 · 各 2 分</h4>
+          <p>兩項分開計分再相加。分數按實際分數計算，總分最後才四捨五入。</p>
+          <div>改善 ≥3 點<span>2 分</span></div>
+          <div>改善 2 至 &lt;3 點<span>1⅓ 分</span></div>
+          <div>改善 1 至 &lt;2 點<span>⅔ 分</span></div>
+          <div>改善不足 1 點、持平或轉弱<span>0 分</span></div>
+        </div>
+      </details>
+    </div>
   </article>
 </dialog>
 <dialog class="zone-guide" id="guide-06" aria-labelledby="guide-title-06">
